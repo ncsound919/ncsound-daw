@@ -5,11 +5,7 @@
 # separated) is read as well, so a machine can add folders without editing
 # the repository.
 #
-# These two are the local build / source trees this install keeps outside
-# %CommonProgramFiles%\VST3, which is the only place JUCE scans by default.
-C:/Users/Asus/Desktop/Plugins
-C:/Users/Asus/Desktop/Plugins/ChordStudio-master/plugins
-C:/Users/Asus/Desktop/Plugins/.deps/overlay-bundles
-C:/Users/Asus/Desktop/Plugins/.deps/new-plugins/build
-C:/Users/Asus/Desktop/Plugins/ChordStudio-master/plugins/audit/vst3
-C:/Users/Asus/Desktop/Plugins/VST DAW/build/plugins
+# This machine: the user's VST bundles, and the hub build output folder
+# for its own external plugins (filled in after the first build).
+C:/Users/hh/Desktop/VST AUDIT/VSTS
+C:/Users/hh/Desktop/Daw analysis system/ncsound-daw-main/build/plugins

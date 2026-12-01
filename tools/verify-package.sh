@@ -85,6 +85,12 @@ required "NCSound Music Hub.exe"
 required "LICENSE"
 required "THIRD-PARTY-NOTICES.md"
 
+# MSVC runtime: the app is built with /MD and imports these on a clean Windows
+# machine that has no VC++ 2015-2022 redistributable installed.
+required "MSVCP140.dll"
+required "VCRUNTIME140.dll"
+required "VCRUNTIME140_1.dll"
+
 # The linker's side products sit next to the bundle in the build tree; the
 # install rules exclude them, and a regression there ships a .lib with the
 # product.

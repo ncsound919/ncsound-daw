@@ -94,6 +94,7 @@ export function Browser({
             >
               SCANNING {Math.round(progress * 100)}%
             </span>
+            {status ? <span className="ws-browser-scan-status">{status}</span> : null}
           </span>
         ) : null}
         {onScan ? (

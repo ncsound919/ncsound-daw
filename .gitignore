@@ -16,6 +16,8 @@ CMakeUserPresets.json
 reference/
 # fetched by tools/fetch-native-deps.ps1 (WebView2 SDK)
 deps/
+# local toolchain drops (see cmake/Packaging.cmake NC_MAKENSIS hints)
+tools/nsis/
 
 # --- added by android_audit_agent ---
 *.jks
