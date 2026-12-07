@@ -209,7 +209,10 @@ describe("SettingsPanel", () => {
     );
 
     expect(await screen.findByRole("option", { name: "Headphones" })).toBeInTheDocument();
-    expect(screen.getByText(/Engine: open/)).toHaveTextContent("2 overrun(s)");
+    expect(screen.getByRole("option", { name: "128 samples · 2.7 ms" })).toBeInTheDocument();
+    expect(screen.getByText(/Engine: open/)).toHaveTextContent(
+      "Engine: open · Windows Audio · Speakers · 48000 Hz · 128 samples · 2 overrun(s)",
+    );
 
     rerender(
       <SettingsPanel
@@ -218,7 +221,9 @@ describe("SettingsPanel", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Apply to engine" }));
-    expect(await screen.findByText(/Applied: Speakers/)).toBeInTheDocument();
+    expect(
+      await screen.findByText("Applied: Speakers · 48000 Hz · 128 samples"),
+    ).toBeInTheDocument();
     expect(bridge.applyAudioSettings).toHaveBeenCalledWith("Windows Audio", "Speakers", 48000, 64);
   });
 

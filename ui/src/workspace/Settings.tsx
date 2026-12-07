@@ -285,7 +285,7 @@ export function SettingsPanel({
       }
       engineAudio.setMessage(
         result.note ||
-          `Applied: ${result.state.device} Â· ${Math.round(result.state.currentRate)} Hz Â· ${result.state.currentBuffer} samples`,
+          `Applied: ${result.state.device} · ${Math.round(result.state.currentRate)} Hz · ${result.state.currentBuffer} samples`,
       );
       await engineAudio.refresh();
     } catch (error) {
@@ -569,7 +569,7 @@ export function SettingsPanel({
           >
             {BUFFERS.map((buffer) => (
               <option key={buffer} value={buffer}>
-                {buffer} samples Â· {((buffer / settings.sampleRate) * 1000).toFixed(1)} ms
+                {buffer} samples · {((buffer / settings.sampleRate) * 1000).toFixed(1)} ms
               </option>
             ))}
           </select>
@@ -592,11 +592,11 @@ export function SettingsPanel({
         </div>
         {engineAudio.state && (
           <p className="ws-settings-note">
-            Engine: {engineAudio.state.open ? "open" : "closed"} Â·{" "}
-            {engineAudio.state.deviceType || "no driver"} Â·{" "}
-            {engineAudio.state.device || "no device"} Â· {Math.round(engineAudio.state.currentRate)}{" "}
-            Hz Â· {engineAudio.state.currentBuffer} samples
-            {engineAudio.state.overruns > 0 ? ` Â· ${engineAudio.state.overruns} overrun(s)` : ""}
+            Engine: {engineAudio.state.open ? "open" : "closed"} ·{" "}
+            {engineAudio.state.deviceType || "no driver"} ·{" "}
+            {engineAudio.state.device || "no device"} · {Math.round(engineAudio.state.currentRate)}{" "}
+            Hz · {engineAudio.state.currentBuffer} samples
+            {engineAudio.state.overruns > 0 ? ` · ${engineAudio.state.overruns} overrun(s)` : ""}
           </p>
         )}
         {engineAudio.message && <p className="ws-settings-note">{engineAudio.message}</p>}
