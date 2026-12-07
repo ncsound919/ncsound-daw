@@ -44,6 +44,10 @@ export function useRemoteHost() {
     notice: "",
   });
   const sessionRef = useRef<HostSession | null>(null);
+  // A start owns the panel from the first click, not from the moment the
+  // bridge snapshot resolves: two clicks in one tick must not open two
+  // relay sessions.
+  const startingRef = useRef(false);
   // Synchronous snapshot for the host backend: HostSession.getState() is sync,
   // the native bridge is async, so the panel keeps the latest picture cached.
   const snapshot = useRef<{ tracks: { id: string; name: string; color: string; volume: number; pan: number; mute: boolean; solo: boolean; armed: boolean }[]; title: string; transport: { playing: boolean; recording: boolean; beats: number; bpm: number } }>({
@@ -127,30 +131,35 @@ export function useRemoteHost() {
   }
 
   async function start(relayUrl: string) {
-    if (sessionRef.current) return;
-    await refreshSnapshot();
-    const session = new HostSession({
-      url: relayUrl,
-      backend: {
-        getState: () => snapshot.current,
-        apply: applyOp,
-      },
-      onJoinRequest: ({ guestId, name }) =>
-        new Promise<Role | null>((resolve) => {
-          pendingRef.current = [...pendingRef.current, { guestId, name, resolve }];
-          setState((s) => ({ ...s, pending: pendingRef.current }));
-        }),
-      onGuestsChanged: (guests) => setState((s) => ({ ...s, guests })),
-      onCode: (code, expiresAt) => setState((s) => ({ ...s, code, expiresAt })),
-      onStatus: (status) => setState((s) => ({ ...s, status })),
-    });
-    sessionRef.current = session;
+    if (sessionRef.current || startingRef.current) return;
+    startingRef.current = true;
     try {
-      const { code, expiresAt } = await session.start();
-      setState((s) => ({ ...s, code, expiresAt, status: "live" }));
-    } catch (e) {
-      setState((s) => ({ ...s, status: "closed", notice: `relay unreachable: ${String(e)}` }));
-      sessionRef.current = null;
+      await refreshSnapshot();
+      const session = new HostSession({
+        url: relayUrl,
+        backend: {
+          getState: () => snapshot.current,
+          apply: applyOp,
+        },
+        onJoinRequest: ({ guestId, name }) =>
+          new Promise<Role | null>((resolve) => {
+            pendingRef.current = [...pendingRef.current, { guestId, name, resolve }];
+            setState((s) => ({ ...s, pending: pendingRef.current }));
+          }),
+        onGuestsChanged: (guests) => setState((s) => ({ ...s, guests })),
+        onCode: (code, expiresAt) => setState((s) => ({ ...s, code, expiresAt })),
+        onStatus: (status) => setState((s) => ({ ...s, status })),
+      });
+      sessionRef.current = session;
+      try {
+        const { code, expiresAt } = await session.start();
+        setState((s) => ({ ...s, code, expiresAt, status: "live" }));
+      } catch (e) {
+        setState((s) => ({ ...s, status: "closed", notice: `relay unreachable: ${String(e)}` }));
+        sessionRef.current = null;
+      }
+    } finally {
+      startingRef.current = false;
     }
   }
 

@@ -343,7 +343,8 @@ function StripDeck({
   const hasFilters = panelHas(p, "hpfFreq", "lpfFreq");
   const page = sel === FILTER_PAGE && hasFilters ? FILTER_PAGE : Math.min(sel, 3);
   const b = page + 1;
-  const dynOn = panelValue(p, `band${b}Dyn`) >= 0.5;
+  // The HP·LP page has no band N+1: reading its dynamic key would throw.
+  const dynOn = page === FILTER_PAGE ? false : panelValue(p, `band${b}Dyn`) >= 0.5;
   const compIndex = Math.max(
     0,
     Math.min(
