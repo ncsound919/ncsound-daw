@@ -39,16 +39,16 @@ TEST_CASE ("Chop Station rejects oversized/header-bomb samples before allocating
     nc::ChopStationProcessor processor;
     // A tiny file is fine; the cap is enforced in loadSample via reader length.
     // Here we assert a valid 1-second tone loads and slices are non-empty.
-    juce::AudioBuffer<float> buffer (2, 44100);
+    juce::AudioBuffer<float> buffer (2, 48000);
 
-    for (int i = 0; i < 44100; ++i)
+    for (int i = 0; i < 48000; ++i)
     {
-        const auto v = std::sin (2.0 * juce::MathConstants<double>::pi * 440.0 * i / 44100.0) * 0.5f;
+        const auto v = std::sin (2.0 * juce::MathConstants<double>::pi * 440.0 * i / 48000.0) * 0.5f;
         buffer.setSample (0, i, v);
         buffer.setSample (1, i, v);
     }
 
-    const auto file = writeTestWav (buffer, 44100.0);
+    const auto file = writeTestWav (buffer, 48000.0);
     REQUIRE (processor.loadSample (file));
     REQUIRE (processor.getSliceCount() > 0);
     REQUIRE_FALSE (processor.getSampleName().isEmpty());
@@ -57,12 +57,12 @@ TEST_CASE ("Chop Station rejects oversized/header-bomb samples before allocating
 TEST_CASE ("Chop Station loads and analyzes samples in the background", "[chopstation]")
 {
     nc::ChopStationProcessor processor;
-    juce::AudioBuffer<float> buffer (1, 44100);
+    juce::AudioBuffer<float> buffer (1, 48000);
 
     for (int i = 0; i < buffer.getNumSamples(); ++i)
-        buffer.setSample (0, i, 0.4f * std::sin (2.0 * juce::MathConstants<double>::pi * 220.0 * i / 44100.0));
+        buffer.setSample (0, i, 0.4f * std::sin (2.0 * juce::MathConstants<double>::pi * 220.0 * i / 48000.0));
 
-    const auto file = writeTestWav (buffer, 44100.0);
+    const auto file = writeTestWav (buffer, 48000.0);
     REQUIRE (processor.loadSampleAsync (file));
 
     for (int i = 0; i < 1000 && processor.isLoadingSample(); ++i)
@@ -77,24 +77,24 @@ TEST_CASE ("Chop Station loads and analyzes samples in the background", "[chopst
 TEST_CASE ("Chop Station restore cancels an in-flight background load", "[chopstation]")
 {
     nc::ChopStationProcessor processor;
-    juce::AudioBuffer<float> restoredBuffer (1, 44100);
+    juce::AudioBuffer<float> restoredBuffer (1, 48000);
 
     for (int i = 0; i < restoredBuffer.getNumSamples(); ++i)
-        restoredBuffer.setSample (0, i, 0.3f * std::sin (2.0 * juce::MathConstants<double>::pi * 220.0 * i / 44100.0));
+        restoredBuffer.setSample (0, i, 0.3f * std::sin (2.0 * juce::MathConstants<double>::pi * 220.0 * i / 48000.0));
 
-    const auto restoredFile = writeTestWav (restoredBuffer, 44100.0, "restored");
+    const auto restoredFile = writeTestWav (restoredBuffer, 48000.0, "restored");
     REQUIRE (processor.loadSample (restoredFile));
 
     juce::MemoryBlock state;
     processor.getStateInformation (state);
     REQUIRE (state.getSize() > 0);
 
-    juce::AudioBuffer<float> pendingBuffer (1, 44100 * 20);
+    juce::AudioBuffer<float> pendingBuffer (1, 48000 * 20);
 
     for (int i = 0; i < pendingBuffer.getNumSamples(); ++i)
-        pendingBuffer.setSample (0, i, 0.2f * std::sin (2.0 * juce::MathConstants<double>::pi * 330.0 * i / 44100.0));
+        pendingBuffer.setSample (0, i, 0.2f * std::sin (2.0 * juce::MathConstants<double>::pi * 330.0 * i / 48000.0));
 
-    const auto pendingFile = writeTestWav (pendingBuffer, 44100.0, "pending");
+    const auto pendingFile = writeTestWav (pendingBuffer, 48000.0, "pending");
     REQUIRE (processor.loadSampleAsync (pendingFile));
     REQUIRE (processor.isLoadingSample());
 
@@ -114,12 +114,12 @@ TEST_CASE ("Chop Station state round-trips embedded sample without the file", "[
 
     for (int i = 0; i < 22050; ++i)
     {
-        const auto v = std::sin (2.0 * juce::MathConstants<double>::pi * 220.0 * i / 44100.0) * 0.4f;
+        const auto v = std::sin (2.0 * juce::MathConstants<double>::pi * 220.0 * i / 48000.0) * 0.4f;
         buffer.setSample (0, i, v);
         buffer.setSample (1, i, v);
     }
 
-    const auto file = writeTestWav (buffer, 44100.0);
+    const auto file = writeTestWav (buffer, 48000.0);
     REQUIRE (processor.loadSample (file));
 
     juce::MemoryBlock state;
@@ -157,7 +157,7 @@ TEST_CASE ("Chop Station loadSample builds slices from a hit pattern", "[chopsta
     REQUIRE (chops != nullptr);
     chops->setValueNotifyingHost (chops->convertTo0to1 (3.0f));
 
-    constexpr int sampleRate = 44100;
+    constexpr int sampleRate = 48000;
     constexpr int frames = sampleRate * 3 / 2;
     juce::AudioBuffer<float> buffer (1, frames);
     buffer.clear();

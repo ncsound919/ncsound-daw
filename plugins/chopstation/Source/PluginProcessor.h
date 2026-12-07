@@ -20,7 +20,7 @@ namespace nc
 struct SampleData
 {
     juce::AudioBuffer<float> buffer;
-    double sourceRate = 44100.0;
+    double sourceRate = 0.0;
     std::vector<Slice> slices;
 };
 
@@ -101,7 +101,7 @@ public:
     int getSliceCount() const;
     juce::String getSamplePath() const;
 
-    static constexpr int64_t maxSampleFrames = 3 * 48000 * 60; // 3 minutes-ish ceiling
+    static constexpr int64_t maxSampleFrames = 8640000; // 3-minute ceiling at 48 kHz
     static constexpr int maxSampleChannels = 2;
 
     // Factory presets (index â†’ name). Apply via APVTS so automation/host sees them.
@@ -123,7 +123,7 @@ private:
     juce::Synthesiser synth;
     juce::AudioFormatManager formats;
 
-    double currentSampleRate = 48000.0;
+    double currentSampleRate = 0.0;
     mutable juce::CriticalSection metadataLock;
     juce::CriticalSection formatLock;
     juce::CriticalSection loadStateLock;
@@ -159,10 +159,12 @@ private:
     };
 
     std::vector<Svf> filters;
-    juce::AudioBuffer<float> delayBuffer;
-    int delayWrite = 0;
+    juce::AudioBuffer<float> echoBuffer;
+    int echoWrite = 0;
     juce::SmoothedValue<float> gainSmoother;
     juce::SmoothedValue<float> panSmoother;
+    juce::SmoothedValue<float> echoMixSmoother;
+    juce::SmoothedValue<float> driveSmoother;
     juce::Reverb reverb;
 
     // Declared last so its destructor waits for an in-flight decode before the

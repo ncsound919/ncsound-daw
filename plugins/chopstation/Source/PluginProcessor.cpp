@@ -1,4 +1,4 @@
-﻿#include "PluginProcessor.h"
+#include "PluginProcessor.h"
 #include "PluginEditor.h"
 
 #include <algorithm>
@@ -30,8 +30,10 @@ void ChopVoice::startNote (int midiNoteNumber, float velocity, juce::Synthesiser
     sliceEnd = slice.end;
     velocityGain = velocity;
 
-    const auto sourceRate = activeSample->sourceRate > 0.0 ? activeSample->sourceRate : 48000.0;
-    increment = std::pow (2.0, (midiNoteNumber - 60) / 12.0) * sourceRate / juce::jmax (1.0, getSampleRate());
+    const auto hostRate = getSampleRate();
+    const auto sourceRate = activeSample->sourceRate > 0.0 ? activeSample->sourceRate : (hostRate > 0.0 ? hostRate : 0.0);
+    const auto safeHostRate = hostRate > 0.0 ? hostRate : 1.0;
+    increment = std::pow (2.0, (midiNoteNumber - 60) / 12.0) * (sourceRate > 0.0 ? sourceRate : safeHostRate) / safeHostRate;
 }
 
 void ChopVoice::stopNote (float, bool)
@@ -121,16 +123,21 @@ void ChopStationProcessor::prepareToPlay (double sampleRate, int)
 
     filters.assign (static_cast<size_t> (juce::jmax (1, getTotalNumOutputChannels())), {});
 
-    delayBuffer.setSize (juce::jmax (1, getTotalNumOutputChannels()),
-                         static_cast<int> (sampleRate * 2.0) + 4);
-    delayBuffer.clear();
-    delayWrite = 0;
+    echoBuffer.setSize (juce::jmax (1, getTotalNumOutputChannels()),
+                        static_cast<int> (sampleRate * 2.0) + 4);
+    echoBuffer.clear();
+    echoWrite = 0;
 
     reverb.setSampleRate (sampleRate);
     gainSmoother.reset (sampleRate, 0.02);
     gainSmoother.setCurrentAndTargetValue (1.0f);
     panSmoother.reset (sampleRate, 0.02);
     panSmoother.setCurrentAndTargetValue (0.0f);
+    echoMixSmoother.reset (sampleRate, 0.02);
+    echoMixSmoother.setCurrentAndTargetValue (0.0f);
+    driveSmoother.reset (sampleRate, 0.02);
+    driveSmoother.setCurrentAndTargetValue (0.1f);
+    setLatencySamples (0);
 }
 
 bool ChopStationProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -159,8 +166,8 @@ void ChopStationProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     const auto bits = apvts.getRawParameterValue ("bits")->load();
     const auto cutoff = apvts.getRawParameterValue ("cutoff")->load();
     const auto resonance = apvts.getRawParameterValue ("reso")->load();
-    const auto delayMix = apvts.getRawParameterValue ("delayMix")->load();
-    const auto delayTime = apvts.getRawParameterValue ("delayTime")->load();
+    const auto echoMix = apvts.getRawParameterValue ("delayMix")->load();
+    const auto echoTime = apvts.getRawParameterValue ("delayTime")->load();
     const auto reverbMix = apvts.getRawParameterValue ("reverb")->load();
     const auto gainDb = apvts.getRawParameterValue ("gain")->load();
     const auto pan = apvts.getRawParameterValue ("pan")->load();
@@ -171,20 +178,25 @@ void ChopStationProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         filters[static_cast<size_t> (ch)].set (cutoff, resonance, static_cast<float> (currentSampleRate));
 
     const auto crushLevels = juce::jmax (1.0f, std::pow (2.0f, bits) - 1.0f);
-    const auto delaySize = delayBuffer.getNumSamples();
-    const auto delaySamples = juce::jlimit (1, juce::jmax (1, delaySize - 1),
-                                            static_cast<int> (delayTime * static_cast<float> (currentSampleRate)));
+    const auto echoSize = echoBuffer.getNumSamples();
+    const auto sr = juce::jmax (1.0, currentSampleRate);
+    const auto echoSamples = juce::jlimit (1, juce::jmax (1, echoSize - 1),
+                                           static_cast<int> (echoTime * static_cast<float> (sr)));
     panSmoother.setTargetValue (pan);
+    echoMixSmoother.setTargetValue (echoMix);
+    driveSmoother.setTargetValue (drive);
 
     for (int i = 0; i < numSamples; ++i)
     {
+        const auto echoMixSmoothed = echoMixSmoother.getNextValue();
+        const auto driveSmoothed = driveSmoother.getNextValue();
         for (int ch = 0; ch < numChannels; ++ch)
         {
             auto* data = buffer.getWritePointer (ch);
-            auto* delay = delayBuffer.getWritePointer (juce::jmin (ch, delayBuffer.getNumChannels() - 1));
+            auto* echo = echoBuffer.getWritePointer (juce::jmin (ch, echoBuffer.getNumChannels() - 1));
 
             auto x = data[i];
-            x = std::tanh (x * (1.0f + drive * 6.0f));
+            x = std::tanh (x * (1.0f + driveSmoothed * 6.0f));
 
             if (bits < 16.0f)
                 x = std::round (x * crushLevels) / crushLevels;
@@ -192,14 +204,14 @@ void ChopStationProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             if (ch < filterChannels)
                 x = filters[static_cast<size_t> (ch)].process (x);
 
-            const auto readIndex = (delayWrite - delaySamples + delaySize) % delaySize;
-            const auto delayed = delay[readIndex];
-            delay[delayWrite] = x + delayed * 0.35f;
+            const auto readIndex = (echoWrite - echoSamples + echoSize) % echoSize;
+            const auto delayed = echo[readIndex];
+            echo[echoWrite] = x + delayed * 0.35f;
 
-            data[i] = x + delayed * delayMix;
+            data[i] = x + delayed * echoMixSmoothed;
         }
 
-        delayWrite = (delayWrite + 1) % delaySize;
+        echoWrite = (echoWrite + 1) % echoSize;
     }
 
     if (reverbMix > 0.001f && numChannels >= 2)
@@ -478,7 +490,7 @@ void ChopStationProcessor::getStateInformation (juce::MemoryBlock& destData)
     if (const auto data = holder.current.load())
     {
         if (data->buffer.getNumSamples() > 0
-            && data->buffer.getNumSamples() <= 30 * 48000 * 2)
+            && data->buffer.getNumSamples() <= 2880000)
         {
             juce::MemoryBlock wav;
             juce::WavAudioFormat* wavFormat = nullptr;
@@ -496,7 +508,7 @@ void ChopStationProcessor::getStateInformation (juce::MemoryBlock& destData)
                 auto stream = std::make_unique<juce::MemoryOutputStream> (wav, false);
 
                 auto writer = std::unique_ptr<juce::AudioFormatWriter>
-                    (wavFormat->createWriterFor (stream.get(), data->sourceRate > 0 ? data->sourceRate : 48000.0,
+                    (wavFormat->createWriterFor (stream.get(), data->sourceRate > 0.0 ? data->sourceRate : juce::jmax (1.0, currentSampleRate),
                                                  data->buffer.getNumChannels(), 32, {}, 0));
                 stream.release(); // writer now owns it; its dtor flushes into `wav`.
 
