@@ -451,8 +451,7 @@ describe("RemoteHostPanel", () => {
 
     await waitFor(() => {
       const msg = ws.frames("state").at(-1)?.msg as
-        | { state?: { transport?: unknown; tracks?: unknown } }
-        | undefined;
+        { state?: { transport?: unknown; tracks?: unknown } } | undefined;
       expect(msg?.state?.transport).toEqual({
         playing: false,
         recording: false,

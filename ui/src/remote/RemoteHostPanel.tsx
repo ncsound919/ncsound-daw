@@ -50,7 +50,20 @@ export function useRemoteHost() {
   const startingRef = useRef(false);
   // Synchronous snapshot for the host backend: HostSession.getState() is sync,
   // the native bridge is async, so the panel keeps the latest picture cached.
-  const snapshot = useRef<{ tracks: { id: string; name: string; color: string; volume: number; pan: number; mute: boolean; solo: boolean; armed: boolean }[]; title: string; transport: { playing: boolean; recording: boolean; beats: number; bpm: number } }>({
+  const snapshot = useRef<{
+    tracks: {
+      id: string;
+      name: string;
+      color: string;
+      volume: number;
+      pan: number;
+      mute: boolean;
+      solo: boolean;
+      armed: boolean;
+    }[];
+    title: string;
+    transport: { playing: boolean; recording: boolean; beats: number; bpm: number };
+  }>({
     tracks: [],
     title: "NC Sound Hub",
     transport: { playing: false, recording: false, beats: 0, bpm: 120 },
@@ -202,10 +215,7 @@ export function useRemoteHost() {
         snapshot.current.tracks.forEach((track, i) => {
           const mono = Math.min(1, Math.max(0, Number(peaks[i] ?? 0)));
           const pan = track.pan;
-          levels[track.id] = [
-            pan > 0 ? mono * (1 - pan) : mono,
-            pan < 0 ? mono * (1 + pan) : mono,
-          ];
+          levels[track.id] = [pan > 0 ? mono * (1 - pan) : mono, pan < 0 ? mono * (1 + pan) : mono];
         });
         s.meters(levels);
       } catch {
@@ -216,7 +226,8 @@ export function useRemoteHost() {
   }, []);
 
   // Local edits on the desktop must reach the guests: poll and publish deltas.
-  useEffect(() => {    const timer = window.setInterval(async () => {
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
       const s = sessionRef.current;
       if (!s) return;
       const before = snapshot.current.tracks;
@@ -239,11 +250,26 @@ export function useRemoteHost() {
           if (!prev) return { id: t.id };
           const delta: Record<string, unknown> = { id: t.id };
           let any = false;
-          if (Math.abs(prev.volume - t.volume) > 0.001) { delta.volume = t.volume; any = true; }
-          if (Math.abs(prev.pan - t.pan) > 0.001) { delta.pan = t.pan; any = true; }
-          if (prev.mute !== t.mute) { delta.mute = t.mute; any = true; }
-          if (prev.solo !== t.solo) { delta.solo = t.solo; any = true; }
-          if (prev.armed !== t.armed) { delta.armed = t.armed; any = true; }
+          if (Math.abs(prev.volume - t.volume) > 0.001) {
+            delta.volume = t.volume;
+            any = true;
+          }
+          if (Math.abs(prev.pan - t.pan) > 0.001) {
+            delta.pan = t.pan;
+            any = true;
+          }
+          if (prev.mute !== t.mute) {
+            delta.mute = t.mute;
+            any = true;
+          }
+          if (prev.solo !== t.solo) {
+            delta.solo = t.solo;
+            any = true;
+          }
+          if (prev.armed !== t.armed) {
+            delta.armed = t.armed;
+            any = true;
+          }
           return any ? delta : null;
         })
         .filter((d): d is { id: string } => !!d);
@@ -260,7 +286,13 @@ export function useRemoteHost() {
 }
 
 /** Renders inside the Settings / overflow surface. */
-export function RemoteHostPanel({ remote, relayUrl }: { remote: ReturnType<typeof useRemoteHost>; relayUrl: string }) {
+export function RemoteHostPanel({
+  remote,
+  relayUrl,
+}: {
+  remote: ReturnType<typeof useRemoteHost>;
+  relayUrl: string;
+}) {
   const { state } = remote;
   const [url, setUrl] = useState(relayUrl);
   return (
@@ -268,7 +300,8 @@ export function RemoteHostPanel({ remote, relayUrl }: { remote: ReturnType<typeo
       {state.status !== "live" ? (
         <div className="ws-remote-start">
           <p className="ws-remote-hint">
-            Start the relay (collab server, or an NC Studio phone in relay mode), then share this session.
+            Start the relay (collab server, or an NC Studio phone in relay mode), then share this
+            session.
           </p>
           <input
             aria-label="Relay URL"
@@ -295,9 +328,15 @@ export function RemoteHostPanel({ remote, relayUrl }: { remote: ReturnType<typeo
               {state.pending.map((p) => (
                 <div key={p.guestId} className="ws-remote-row">
                   <span>{p.name}</span>
-                  <button type="button" onClick={() => remote.approve(p.guestId, "mixer")}>MIXER</button>
-                  <button type="button" onClick={() => remote.approve(p.guestId, "engineer")}>ENGINEER</button>
-                  <button type="button" onClick={() => remote.deny(p.guestId)}>DENY</button>
+                  <button type="button" onClick={() => remote.approve(p.guestId, "mixer")}>
+                    MIXER
+                  </button>
+                  <button type="button" onClick={() => remote.approve(p.guestId, "engineer")}>
+                    ENGINEER
+                  </button>
+                  <button type="button" onClick={() => remote.deny(p.guestId)}>
+                    DENY
+                  </button>
                 </div>
               ))}
             </div>
@@ -306,14 +345,20 @@ export function RemoteHostPanel({ remote, relayUrl }: { remote: ReturnType<typeo
             <div className="ws-remote-guests">
               {state.guests.map((g) => (
                 <div key={g.id} className="ws-remote-row">
-                  <span>{g.name} · {g.role}</span>
-                  <button type="button" onClick={() => remote.kick(g.id)}>KICK</button>
+                  <span>
+                    {g.name} · {g.role}
+                  </span>
+                  <button type="button" onClick={() => remote.kick(g.id)}>
+                    KICK
+                  </button>
                 </div>
               ))}
             </div>
           ) : null}
           <div className="ws-remote-actions">
-            <button type="button" onClick={() => remote.stop()}>STOP</button>
+            <button type="button" onClick={() => remote.stop()}>
+              STOP
+            </button>
           </div>
         </div>
       )}

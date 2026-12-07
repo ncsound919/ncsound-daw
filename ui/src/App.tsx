@@ -210,20 +210,29 @@ export default function App() {
     [applyState],
   );
 
-  const handleNotes = useCallback((clip: number, notes: MidiNote[]) => {
-    if (!backend.embedded) return;
-    runWrite(() => backend.setClipNotes(clip, notes));
-  }, [runWrite]);
+  const handleNotes = useCallback(
+    (clip: number, notes: MidiNote[]) => {
+      if (!backend.embedded) return;
+      runWrite(() => backend.setClipNotes(clip, notes));
+    },
+    [runWrite],
+  );
 
-  const handleAutomation = useCallback((track: number, lane: AutomationLaneDraft) => {
-    if (!backend.embedded) return;
-    runWrite(() => backend.setAutomationLane(track, lane));
-  }, [runWrite]);
+  const handleAutomation = useCallback(
+    (track: number, lane: AutomationLaneDraft) => {
+      if (!backend.embedded) return;
+      runWrite(() => backend.setAutomationLane(track, lane));
+    },
+    [runWrite],
+  );
 
-  const handlePluginLoad = useCallback((plugin: PluginInfo, track: number, slot: number) => {
-    if (!backend.embedded) return;
-    runWrite(() => backend.loadPlugin(track, slot, plugin.id));
-  }, [runWrite]);
+  const handlePluginLoad = useCallback(
+    (plugin: PluginInfo, track: number, slot: number) => {
+      if (!backend.embedded) return;
+      runWrite(() => backend.loadPlugin(track, slot, plugin.id));
+    },
+    [runWrite],
+  );
 
   const handleInsertMove = useCallback(
     (track: number, from: number, to: number) => {
@@ -265,10 +274,13 @@ export default function App() {
     [runWrite],
   );
 
-  const handleMasterPluginLoad = useCallback((plugin: PluginInfo) => {
-    if (!backend.embedded) return;
-    runWrite(() => backend.loadMasterPlugin(plugin.id));
-  }, [runWrite]);
+  const handleMasterPluginLoad = useCallback(
+    (plugin: PluginInfo) => {
+      if (!backend.embedded) return;
+      runWrite(() => backend.loadMasterPlugin(plugin.id));
+    },
+    [runWrite],
+  );
 
   const handleApplyMixology = useCallback(
     (index: number) => {
@@ -333,19 +345,25 @@ export default function App() {
     runWrite(() => backend.scanPlugins());
   }, [runWrite]);
 
-  const handleChannel = useCallback((track: number, param: string, value: number) => {
-    if (!backend.embedded) return;
-    scheduleSave(saveChannelTimers.current, `${track}:${param}`, () => {
-      runWrite(() => backend.setChannelParam(track, param, value));
-    });
-  }, [runWrite]);
+  const handleChannel = useCallback(
+    (track: number, param: string, value: number) => {
+      if (!backend.embedded) return;
+      scheduleSave(saveChannelTimers.current, `${track}:${param}`, () => {
+        runWrite(() => backend.setChannelParam(track, param, value));
+      });
+    },
+    [runWrite],
+  );
 
-  const handleMasterChannel = useCallback((param: string, value: number) => {
-    if (!backend.embedded) return;
-    scheduleSave(saveChannelTimers.current, `master:${param}`, () => {
-      runWrite(() => backend.setMasterParam(param, value));
-    });
-  }, [runWrite]);
+  const handleMasterChannel = useCallback(
+    (param: string, value: number) => {
+      if (!backend.embedded) return;
+      scheduleSave(saveChannelTimers.current, `master:${param}`, () => {
+        runWrite(() => backend.setMasterParam(param, value));
+      });
+    },
+    [runWrite],
+  );
 
   const actions = useMemo<WorkspaceActions>(() => {
     const send = (task: () => Promise<AppState>) => {
