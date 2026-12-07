@@ -18,7 +18,7 @@ test('NCSound UI boots in standalone mode', async ({ page }) => {
   expect(text.length).toBeGreaterThan(20);
 
   // No uncaught page errors during boot
-  expect(pageErrors, page errors: ).toEqual([]);
+  expect(pageErrors, 'page errors: ' + pageErrors.join('\n')).toEqual([]);
 });
 
 test('NCSound UI renders interactive workspace controls', async ({ page }) => {
