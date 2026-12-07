@@ -7,6 +7,7 @@ export type ArrangeTool = "select" | "trim" | "fade" | "gain" | "split" | "erase
 /** A session mode changes the view and the density the DAW runs in. */
 export type DawMode = "production" | "recording" | "mixing";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const DAW_MODES: { id: DawMode; label: string; hint: string }[] = [
   {
     id: "production",
@@ -525,6 +526,7 @@ export function Arrangement({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- commit/zoomAt are render-local helpers; including them would rebind on every render.
   }, [
     clips,
     selectedClip,

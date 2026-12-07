@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 import { backend, type NativeAudioState } from "../lib/bridge";
 import { RemoteHostPanel, useRemoteHost } from "../remote/RemoteHostPanel";
@@ -9,7 +9,7 @@ export interface UiSettings {
   clipBoldness: number; // 0..100
   density: "comfortable" | "compact";
   loopStrength: number; // 0..100
-  // DAW behaviour (not cosmetics) — each feeds a live control below.
+  // DAW behaviour (not cosmetics) â€” each feeds a live control below.
   bpm: number; // 20..300
   trackHeight: number; // 32..120 px default lane height
   snap: boolean; // arrangement snap default
@@ -30,6 +30,7 @@ export interface UiSettings {
   midiEnabled: boolean;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const DEFAULT_SETTINGS: UiSettings = {
   accent: "#ff8a00",
   tintAmount: 7,
@@ -90,7 +91,7 @@ function useAudioDevices() {
       setNote(
         list.some((d) => d.label)
           ? "Names shown."
-          : "No names — grant microphone permission, then refresh (browser hides labels until then).",
+          : "No names â€” grant microphone permission, then refresh (browser hides labels until then).",
       );
     } catch {
       setNote("Device enumeration is not available in this WebView.");
@@ -199,12 +200,12 @@ function useEngineAudio() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return { state, message, setMessage, refresh };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function loadSettings(): UiSettings {
   try {
     const raw = localStorage.getItem(KEY);
@@ -224,6 +225,7 @@ const ACCENTS: { hex: string; name: string }[] = [
   { hex: "#e0567a", name: "Rose" },
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function accentHot(hex: string): string {
   return hex === "#ff8a00" ? "#ffc98a" : hex;
 }
@@ -248,7 +250,7 @@ export function SettingsPanel({
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
     } catch {
-      // storage may be unavailable in the WebView — keep in-memory only
+      // storage may be unavailable in the WebView â€” keep in-memory only
     }
     onChange(next);
   };
@@ -265,7 +267,7 @@ export function SettingsPanel({
       engineAudio.setMessage("Native audio is only available in the desktop app.");
       return;
     }
-    engineAudio.setMessage("Applying…");
+    engineAudio.setMessage("Applyingâ€¦");
     try {
       const result = await backend.applyAudioSettings(
         DRIVER_TYPES[settings.driver],
@@ -281,7 +283,7 @@ export function SettingsPanel({
       }
       engineAudio.setMessage(
         result.note ||
-          `Applied: ${result.state.device} · ${Math.round(result.state.currentRate)} Hz · ${result.state.currentBuffer} samples`,
+          `Applied: ${result.state.device} Â· ${Math.round(result.state.currentRate)} Hz Â· ${result.state.currentBuffer} samples`,
       );
       await engineAudio.refresh();
     } catch (error) {
@@ -292,8 +294,8 @@ export function SettingsPanel({
   const asioNote =
     settings.driver === "asio"
       ? windows
-        ? "ASIO is preferred — the native engine opens the ASIO device on Windows; WebView2 falls back to WASAPI for preview."
-        : "ASIO is Windows-only — select WASAPI/WASAPI-exclusive on other platforms."
+        ? "ASIO is preferred â€” the native engine opens the ASIO device on Windows; WebView2 falls back to WASAPI for preview."
+        : "ASIO is Windows-only â€” select WASAPI/WASAPI-exclusive on other platforms."
       : "ASIO available on Windows in the desktop app (native JUCE enables it). This panel prefers it and saves the choice.";
 
   return (
@@ -565,7 +567,7 @@ export function SettingsPanel({
           >
             {BUFFERS.map((buffer) => (
               <option key={buffer} value={buffer}>
-                {buffer} samples · {((buffer / settings.sampleRate) * 1000).toFixed(1)} ms
+                {buffer} samples Â· {((buffer / settings.sampleRate) * 1000).toFixed(1)} ms
               </option>
             ))}
           </select>
@@ -588,11 +590,11 @@ export function SettingsPanel({
         </div>
         {engineAudio.state && (
           <p className="ws-settings-note">
-            Engine: {engineAudio.state.open ? "open" : "closed"} ·{" "}
-            {engineAudio.state.deviceType || "no driver"} ·{" "}
-            {engineAudio.state.device || "no device"} · {Math.round(engineAudio.state.currentRate)}{" "}
-            Hz · {engineAudio.state.currentBuffer} samples
-            {engineAudio.state.overruns > 0 ? ` · ${engineAudio.state.overruns} overrun(s)` : ""}
+            Engine: {engineAudio.state.open ? "open" : "closed"} Â·{" "}
+            {engineAudio.state.deviceType || "no driver"} Â·{" "}
+            {engineAudio.state.device || "no device"} Â· {Math.round(engineAudio.state.currentRate)}{" "}
+            Hz Â· {engineAudio.state.currentBuffer} samples
+            {engineAudio.state.overruns > 0 ? ` Â· ${engineAudio.state.overruns} overrun(s)` : ""}
           </p>
         )}
         {engineAudio.message && <p className="ws-settings-note">{engineAudio.message}</p>}
@@ -611,7 +613,7 @@ export function SettingsPanel({
           >
             <option value="">None</option>
             {settings.midiIn !== "" && !midiNames.includes(settings.midiIn) && (
-              <option value={settings.midiIn}>{settings.midiIn} (saved — not listed)</option>
+              <option value={settings.midiIn}>{settings.midiIn} (saved â€” not listed)</option>
             )}
             {midiNames.map((name) => (
               <option key={name} value={name}>

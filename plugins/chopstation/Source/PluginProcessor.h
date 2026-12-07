@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <nc/engine/SlicePlanner.hpp>
 
@@ -101,10 +101,10 @@ public:
     int getSliceCount() const;
     juce::String getSamplePath() const;
 
-    static constexpr int64_t maxSampleFrames = 3 * 44100 * 60; // 3 minutes-ish ceiling
+    static constexpr int64_t maxSampleFrames = 3 * 48000 * 60; // 3 minutes-ish ceiling
     static constexpr int maxSampleChannels = 2;
 
-    // Factory presets (index → name). Apply via APVTS so automation/host sees them.
+    // Factory presets (index â†’ name). Apply via APVTS so automation/host sees them.
     static int numPresets() { return 3; }
     static juce::String presetName (int index);
     void applyPreset (int index);
@@ -123,7 +123,7 @@ private:
     juce::Synthesiser synth;
     juce::AudioFormatManager formats;
 
-    double currentSampleRate = 44100.0;
+    double currentSampleRate = 48000.0;
     mutable juce::CriticalSection metadataLock;
     juce::CriticalSection formatLock;
     juce::CriticalSection loadStateLock;
@@ -162,6 +162,7 @@ private:
     juce::AudioBuffer<float> delayBuffer;
     int delayWrite = 0;
     juce::SmoothedValue<float> gainSmoother;
+    juce::SmoothedValue<float> panSmoother;
     juce::Reverb reverb;
 
     // Declared last so its destructor waits for an in-flight decode before the

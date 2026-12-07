@@ -39,6 +39,7 @@ export const LOFI_NOISE_TYPES = [
 export const LOFI_DISTORT_MODES = ["Tape", "Tube", "Fold", "Clip", "Fuzz", "Diode"] as const;
 
 const pct = { unit: "%", min: 0, max: 100 } as const;
+// eslint-disable-next-line react-refresh/only-export-components
 export const lofiSchema = {
   noiseOn: { label: "Noise", def: 0 },
   noiseType: { label: "Noise type", def: 0, spec: { options: LOFI_NOISE_TYPES } },

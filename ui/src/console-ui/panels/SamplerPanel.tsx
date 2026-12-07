@@ -256,6 +256,7 @@ export interface SamplerPanelProps {
 /* --------------------------------------------------------- program schema */
 
 export const PAD_FILTERS = ["Off", "LP 2-pole", "LP 4-pole", "BP", "HP", "Band-reject"] as const;
+// eslint-disable-next-line react-refresh/only-export-components
 export const samplerProgramSchema = {
   volume: { label: "Level", def: 0.8, spec: { unit: "dB", min: -48, max: 6 } },
   pan: { label: "Pan", def: 0.5, bipolar: true, spec: { unit: "pan", min: -50, max: 50 } },

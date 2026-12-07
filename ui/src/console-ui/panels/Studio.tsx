@@ -27,7 +27,9 @@ export const EQ_PAD_T = 14;
 export const EQ_PAD_B = 20;
 export const EQ_RANGE = 18;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const logX = (hz: number, w: number) => (Math.log(hz / 20) / Math.log(1000)) * w;
+// eslint-disable-next-line react-refresh/only-export-components
 export const xHz = (x: number, w: number) => 20 * Math.pow(1000, Math.min(1, Math.max(0, x / w)));
 
 export interface SurfaceBand {
@@ -74,6 +76,7 @@ interface SurfaceProps {
 }
 
 /** Pointer position in the SVG's own units (the panel is scaled by the host). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function localPoint(e: RPointerEvent<Element>, el: Element, w: number, h: number) {
   const r = el.getBoundingClientRect();
   const sx = r.width / w || 1,

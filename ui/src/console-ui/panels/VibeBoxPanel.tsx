@@ -36,6 +36,7 @@ export const VIBE_MACHINES = [
   "Half-inch tape",
 ] as const;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const vibeboxSchema = {
   magnitude: { label: "Magnitude", def: 0.5, spec: { unit: "%", min: 0, max: 100 } },
   mix: { label: "Mix", def: 1, spec: { unit: "%", min: 0, max: 100 } },

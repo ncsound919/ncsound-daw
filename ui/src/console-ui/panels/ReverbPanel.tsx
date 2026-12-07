@@ -27,6 +27,7 @@ import { StereoMeter } from "./StereoMeter";
 
 export const REVERB_QUALITY = ["Zero-lat", "NU 256", "NU 1024"] as const;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const reverbSchema = {
   quality: { label: "Quality", def: 0.5, spec: { options: REVERB_QUALITY } },
   irStart: { label: "IR Start", def: 0, spec: { unit: "ms", min: 0, max: 500 } },

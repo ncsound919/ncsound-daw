@@ -98,9 +98,10 @@ export function Inspector({
   // aria-hidden alone does not do.
   // paramView remounts the faceplate; without it in the deps a fresh element
   // came back focusable behind the parameters view.
+  const focusedKey = focusedModuleKey(focused);
   useEffect(() => {
     faceRef.current?.setAttribute("inert", "");
-  }, [focusedModuleKey(focused), paramView]);
+  }, [focusedKey, paramView]);
 
   // Computed before the empty-track bail-out so the fit effect's dependency
   // list stays above the early return.

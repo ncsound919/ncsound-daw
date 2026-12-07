@@ -2,8 +2,11 @@ import { Knob } from "../console-ui/Knob";
 import { toNorm, toValue, type ParamSpec } from "../console-ui/param";
 import type { PitchState } from "../types";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const TRANSPOSE_SPEC: ParamSpec = { min: -48, max: 48, decimals: 0, unit: "st" };
+// eslint-disable-next-line react-refresh/only-export-components
 export const PITCH_SPEC: ParamSpec = { min: -100, max: 100, decimals: 0, unit: "ct" };
+// eslint-disable-next-line react-refresh/only-export-components
 export const HZ_SPEC: ParamSpec = { min: 415, max: 466, decimals: 1, unit: "Hz" };
 
 /**

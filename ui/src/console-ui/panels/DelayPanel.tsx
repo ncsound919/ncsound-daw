@@ -66,6 +66,7 @@ export const DELAY_RATIOS = [
 ] as const;
 export const DELAY_SATURATION = ["Tape", "Tube", "Diode"] as const;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const delaySchema = {
   mode: { label: "Mode", def: 1 / 5, spec: { options: DELAY_MODES } },
   age: { label: "Age", def: 0.3, spec: { unit: "%", min: 0, max: 100 } },

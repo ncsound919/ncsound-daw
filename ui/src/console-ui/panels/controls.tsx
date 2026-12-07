@@ -33,6 +33,7 @@ export type SpecOverrides = Readonly<Record<string, Partial<CtlDef>>>;
 
 /** Pure merge of a panel schema with host overrides (spec fields merge; a
  *  host `options` list replaces the numeric range, and vice versa). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function mergeSchema(schema: Schema, specs?: SpecOverrides): Schema {
   if (!specs) return schema;
   const out: Record<string, CtlDef> = { ...schema };
@@ -51,6 +52,7 @@ export function mergeSchema(schema: Schema, specs?: SpecOverrides): Schema {
 }
 
 /** Normalises an option label for semantic matching: "Ping-Pong" -> "pingpong". */
+// eslint-disable-next-line react-refresh/only-export-components
 export const optionKey = (label: string | undefined): string =>
   (label ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -101,6 +103,7 @@ export function PanelScope({
 
 /** The resolved panel (schema, binder, store). Call it once per component,
  *  then use the pure `panel*` reads below wherever a hook would be illegal. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePanelContext(): Ctx {
   const c = useContext(PanelCtx);
   if (!c) throw new Error("panel control used outside <PanelScope>");
@@ -116,47 +119,63 @@ function def(schema: Schema, k: string): CtlDef {
 /** Pure reads of a resolved panel: identical results to the `useXxx` accessors,
  *  but not hooks, so they are legal in loops, `.map()` bodies, conditionals and
  *  callbacks - exactly where the accessors would break the rules of hooks. */
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelValue = (p: Ctx, k: string): number => p.bind(k)?.value ?? def(p.schema, k).def;
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelSpec = (p: Ctx, k: string): ParamSpec => def(p.schema, k).spec ?? {};
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelOption = (p: Ctx, k: string): number =>
   optionIndex(panelValue(p, k), panelSpec(p, k).options?.length ?? 2);
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelNum = (p: Ctx, k: string): number => toValue(panelValue(p, k), panelSpec(p, k));
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelLabel = (p: Ctx, k: string): string =>
   panelSpec(p, k).options?.[panelOption(p, k)] ?? "";
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelBound = (p: Ctx, k: string): Bound | null => p.bind(k);
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelHas = (p: Ctx, ...keys: string[]): boolean =>
   keys.some((k) => p.bind(k) !== null);
+// eslint-disable-next-line react-refresh/only-export-components
 export const panelText = (p: Ctx, k: string): string =>
   formatValue(panelValue(p, k), panelSpec(p, k));
 
 /** Current normalised value of a key, or its schema default when unmapped. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useValue(k: string): number {
   return panelValue(usePanelContext(), k);
 }
 /** Current option index of an enum key (default when unmapped). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useOption(k: string): number {
   return panelOption(usePanelContext(), k);
 }
 /** The effective (host-merged) spec of a key. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSpec(k: string): ParamSpec {
   return panelSpec(usePanelContext(), k);
 }
 /** Current value of a key in real units (Hz, dB, ms...) using the effective spec. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useNum(k: string): number {
   return panelNum(usePanelContext(), k);
 }
 /** Label of the current option of an enum key ("" for non-enum keys). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useLabel(k: string): string {
   return panelLabel(usePanelContext(), k);
 }
 /** Raw binding of a key (value + onChange + onGesture), or null when unmapped.
  *  For custom editors that are not a single knob/slider (e.g. the rhythm grid). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBound(k: string): Bound | null {
   return panelBound(usePanelContext(), k);
 }
+// eslint-disable-next-line react-refresh/only-export-components
 export function useHas(...keys: string[]): boolean {
   return panelHas(usePanelContext(), ...keys);
 }
+// eslint-disable-next-line react-refresh/only-export-components
 export function useText(k: string): string {
   return panelText(usePanelContext(), k);
 }
@@ -526,6 +545,7 @@ export function Readout({
 }
 
 /** Build a full identity map + default values for previews: key -> key. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function previewBinding(schema: Schema, overrides: Record<string, number> = {}) {
   const map: Record<string, string> = {};
   const values: Record<string, number> = {};

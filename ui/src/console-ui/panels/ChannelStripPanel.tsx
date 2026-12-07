@@ -108,6 +108,7 @@ const bandSchema = Object.fromEntries(
 
 /** Maps a band-shape option label to what the EQ drawing needs. Accepts the
  *  panel's own labels and host labels ("Low Shelf", "Band Pass", ...). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function bandShape(
   label: string,
   band: number,
@@ -124,6 +125,7 @@ export function bandShape(
   return "b";
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const channelStripSchema = {
   eqOn: { label: "EQ", def: 1 },
   hpfOn: { label: "HPF", def: 1 },

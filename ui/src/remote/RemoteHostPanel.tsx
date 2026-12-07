@@ -33,6 +33,7 @@ export interface RemoteState {
   notice: string;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useRemoteHost() {
   const [state, setState] = useState<RemoteState>({
     status: "idle",

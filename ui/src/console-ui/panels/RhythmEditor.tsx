@@ -16,6 +16,7 @@ export const RHYTHM_SHAPES = ["Custom", "Decay", "Reverse", "Swell", "Fade"] as 
 
 /** Level multiplier of the tap that is `rank`-th in time out of `count`
  *  (same curve as the native DelayProcessor::rhythmPattern). */
+// eslint-disable-next-line react-refresh/only-export-components
 export function rhythmShapeGain(shape: number, rank: number, count: number): number {
   const u = count > 1 ? rank / (count - 1) : 0;
   switch (shape) {

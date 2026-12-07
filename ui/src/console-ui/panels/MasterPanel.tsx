@@ -79,6 +79,7 @@ export const MASTER_TARGET_NOTES = [
   "Spotify Loud",
   "Deezer",
 ] as const;
+// eslint-disable-next-line react-refresh/only-export-components
 export const targetLufs = (label: string): number => {
   const m = label.replace(/−/g, "-").match(/-?\d+(\.\d+)?/);
   return m ? Math.min(0, -Math.abs(parseFloat(m[0]))) : -14;
@@ -198,6 +199,7 @@ const excKeys = bandKeys("exc", () => [
 ]);
 const imgKeys = bandKeys("img", () => [["Width", pct("Width", 0.5, 200)]]);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const masterSchema = {
   target: opts("Target", 0, MASTER_TARGETS),
   outputTrim: dB("Output", 0.5, -12, 12, true),

@@ -11,6 +11,7 @@ export interface PadInfo {
 }
 
 export const BANKS = ["A", "B", "C", "D", "E", "F", "G", "H"] as const;
+// eslint-disable-next-line react-refresh/only-export-components
 export const padLabel = (index: number) =>
   `${BANKS[Math.floor(index / 16)]}${String((index % 16) + 1).padStart(2, "0")}`;
 

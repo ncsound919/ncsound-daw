@@ -25,6 +25,7 @@ export interface OverlayModule {
   match: RegExp;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const OVERLAY_MODULES: OverlayModule[] = [
   {
     id: "strip",
@@ -84,12 +85,14 @@ export const OVERLAY_MODULES: OverlayModule[] = [
 
 const BY_ID = new Map(OVERLAY_MODULES.map((module) => [module.id, module]));
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function moduleById(id: OverlayModuleId): OverlayModule {
   const found = BY_ID.get(id);
   if (!found) throw new Error(`unknown overlay module ${id}`);
   return found;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function panelFor(id: OverlayModuleId): PanelEntry {
   return panels[moduleById(id).panel];
 }
@@ -106,6 +109,7 @@ export interface OverlayReadout {
  * Used by the inspector's surgical view, which must not pretend to edit a
  * plug-in the bridge has no parameter route for.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function previewReadout(id: OverlayModuleId, limit = 28): OverlayReadout[] {
   const entry = panelFor(id);
   return Object.entries(entry.schema)
@@ -117,12 +121,14 @@ export function previewReadout(id: OverlayModuleId, limit = 28): OverlayReadout[
 }
 
 /** The stock module an insert name refers to, or null for a foreign plug-in. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function moduleForInsert(name?: string): OverlayModuleId | null {
   if (!name) return null;
   return OVERLAY_MODULES.find((module) => module.match.test(name))?.id ?? null;
 }
 
 /** Stock modules the host already reports on this track, in insert order. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function chainFromInserts(inserts?: InsertSlot[]): OverlayModuleId[] {
   const found = (inserts ?? [])
     .map((insert) => moduleForInsert(insert?.name))

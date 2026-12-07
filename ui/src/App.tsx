@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { backend } from "./lib/bridge";
 import type {
   AppState,
@@ -96,6 +96,17 @@ export default function App() {
   const [transport, setTransport] = useState<TransportState>(MOCK_TRANSPORT);
   const [mixologyPresets, setMixologyPresets] = useState<string[]>([]);
 
+  // Monotonic revision of the snapshot on screen. A write response may only
+  // replace it when no newer host push landed while the call was in flight,
+  // otherwise a slow reply would roll the UI back to older engine state.
+  const stateRevision = useRef(0);
+
+  const applyState = useCallback((next: AppState) => {
+    stateRevision.current += 1;
+    setState(next);
+    if (next.transport) setTransport(next.transport);
+  }, []);
+
   useEffect(() => {
     if (!backend.embedded) return;
 
@@ -126,7 +137,7 @@ export default function App() {
       offState();
       offTransport();
     };
-  }, []);
+  }, [applyState]);
 
   // Standalone preview: advance the playhead so `npm run dev` looks like a
   // running session. Inside the host the engine owns this state.
@@ -171,17 +182,6 @@ export default function App() {
     [],
   );
 
-  // Monotonic revision of the snapshot on screen. A write response may only
-  // replace it when no newer host push landed while the call was in flight,
-  // otherwise a slow reply would roll the UI back to older engine state.
-  const stateRevision = useRef(0);
-
-  const applyState = useCallback((next: AppState) => {
-    stateRevision.current += 1;
-    setState(next);
-    if (next.transport) setTransport(next.transport);
-  }, []);
-
   const runWrite = useCallback(
     (send: () => Promise<AppState>) => {
       if (!backend.embedded) return;
@@ -213,17 +213,17 @@ export default function App() {
   const handleNotes = useCallback((clip: number, notes: MidiNote[]) => {
     if (!backend.embedded) return;
     runWrite(() => backend.setClipNotes(clip, notes));
-  }, []);
+  }, [runWrite]);
 
   const handleAutomation = useCallback((track: number, lane: AutomationLaneDraft) => {
     if (!backend.embedded) return;
     runWrite(() => backend.setAutomationLane(track, lane));
-  }, []);
+  }, [runWrite]);
 
   const handlePluginLoad = useCallback((plugin: PluginInfo, track: number, slot: number) => {
     if (!backend.embedded) return;
     runWrite(() => backend.loadPlugin(track, slot, plugin.id));
-  }, []);
+  }, [runWrite]);
 
   const handleInsertMove = useCallback(
     (track: number, from: number, to: number) => {
@@ -268,7 +268,7 @@ export default function App() {
   const handleMasterPluginLoad = useCallback((plugin: PluginInfo) => {
     if (!backend.embedded) return;
     runWrite(() => backend.loadMasterPlugin(plugin.id));
-  }, []);
+  }, [runWrite]);
 
   const handleApplyMixology = useCallback(
     (index: number) => {
@@ -291,61 +291,61 @@ export default function App() {
   const handleImportAudio = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.importAudio());
-  }, []);
+  }, [runWrite]);
 
   const handleOpenSession = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.openSession());
-  }, []);
+  }, [runWrite]);
 
   const handleSaveSession = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.saveSession());
-  }, []);
+  }, [runWrite]);
 
   const handleSaveSessionAs = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.saveSessionAs());
-  }, []);
+  }, [runWrite]);
 
   const handleMixdownWav = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.mixdownWav());
-  }, []);
+  }, [runWrite]);
 
   const handleExportStems = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.exportStems());
-  }, []);
+  }, [runWrite]);
 
   const handleCollectMedia = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.collectMedia());
-  }, []);
+  }, [runWrite]);
 
   const handleRemoveMasterPlugin = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.removeMasterPlugin());
-  }, []);
+  }, [runWrite]);
 
   const handleScan = useCallback(() => {
     if (!backend.embedded) return;
     runWrite(() => backend.scanPlugins());
-  }, []);
+  }, [runWrite]);
 
   const handleChannel = useCallback((track: number, param: string, value: number) => {
     if (!backend.embedded) return;
     scheduleSave(saveChannelTimers.current, `${track}:${param}`, () => {
       runWrite(() => backend.setChannelParam(track, param, value));
     });
-  }, []);
+  }, [runWrite]);
 
   const handleMasterChannel = useCallback((param: string, value: number) => {
     if (!backend.embedded) return;
     scheduleSave(saveChannelTimers.current, `master:${param}`, () => {
       runWrite(() => backend.setMasterParam(param, value));
     });
-  }, []);
+  }, [runWrite]);
 
   const actions = useMemo<WorkspaceActions>(() => {
     const send = (task: () => Promise<AppState>) => {
@@ -574,7 +574,7 @@ export default function App() {
       },
       applyMixology: handleApplyMixology,
     };
-  }, [state.tracks.length, handleApplyMixology]);
+  }, [state.tracks.length, handleApplyMixology, runWrite]);
 
   return (
     <ConsoleRoot>

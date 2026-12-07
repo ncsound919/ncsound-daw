@@ -99,6 +99,7 @@ export const SHAPER_RATES = [
   "1/64",
 ] as const;
 /** Same starting curves as the plugin's shaper::defaultCurveText(). */
+// eslint-disable-next-line react-refresh/only-export-components
 export const SHAPER_DEFAULT_CURVES: Record<ShaperDef["id"], string> = {
   volume: "CV1|3|0,0,2|0.45,1,0|0.97,1,0",
   filter: "CV1|2|0,0,2|0.5,1,2",
@@ -139,6 +140,7 @@ const shaperSchema = Object.fromEntries(
   ]),
 );
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const modulatorSchema = {
   ...shaperSchema,
   fltType: {
