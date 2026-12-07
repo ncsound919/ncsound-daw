@@ -9,7 +9,7 @@ export interface UiSettings {
   clipBoldness: number; // 0..100
   density: "comfortable" | "compact";
   loopStrength: number; // 0..100
-  // DAW behaviour (not cosmetics) â€” each feeds a live control below.
+  // DAW behaviour (not cosmetics) — each feeds a live control below.
   bpm: number; // 20..300
   trackHeight: number; // 32..120 px default lane height
   snap: boolean; // arrangement snap default
@@ -91,7 +91,7 @@ function useAudioDevices() {
       setNote(
         list.some((d) => d.label)
           ? "Names shown."
-          : "No names â€” grant microphone permission, then refresh (browser hides labels until then).",
+          : "No names — grant microphone permission, then refresh (browser hides labels until then).",
       );
     } catch {
       setNote("Device enumeration is not available in this WebView.");
@@ -234,7 +234,9 @@ export function accentHot(hex: string): string {
 function RemoteSection() {
   const remote = useRemoteHost();
   const host =
-    typeof window !== "undefined" && window.location.hostname ? window.location.hostname : "127.0.0.1";
+    typeof window !== "undefined" && window.location.hostname
+      ? window.location.hostname
+      : "127.0.0.1";
   return <RemoteHostPanel remote={remote} relayUrl={`ws://${host}:8787`} />;
 }
 
@@ -250,7 +252,7 @@ export function SettingsPanel({
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
     } catch {
-      // storage may be unavailable in the WebView â€” keep in-memory only
+      // storage may be unavailable in the WebView — keep in-memory only
     }
     onChange(next);
   };
@@ -267,7 +269,7 @@ export function SettingsPanel({
       engineAudio.setMessage("Native audio is only available in the desktop app.");
       return;
     }
-    engineAudio.setMessage("Applyingâ€¦");
+    engineAudio.setMessage("Applying…");
     try {
       const result = await backend.applyAudioSettings(
         DRIVER_TYPES[settings.driver],
@@ -294,8 +296,8 @@ export function SettingsPanel({
   const asioNote =
     settings.driver === "asio"
       ? windows
-        ? "ASIO is preferred â€” the native engine opens the ASIO device on Windows; WebView2 falls back to WASAPI for preview."
-        : "ASIO is Windows-only â€” select WASAPI/WASAPI-exclusive on other platforms."
+        ? "ASIO is preferred — the native engine opens the ASIO device on Windows; WebView2 falls back to WASAPI for preview."
+        : "ASIO is Windows-only — select WASAPI/WASAPI-exclusive on other platforms."
       : "ASIO available on Windows in the desktop app (native JUCE enables it). This panel prefers it and saves the choice.";
 
   return (
@@ -613,7 +615,7 @@ export function SettingsPanel({
           >
             <option value="">None</option>
             {settings.midiIn !== "" && !midiNames.includes(settings.midiIn) && (
-              <option value={settings.midiIn}>{settings.midiIn} (saved â€” not listed)</option>
+              <option value={settings.midiIn}>{settings.midiIn} (saved — not listed)</option>
             )}
             {midiNames.map((name) => (
               <option key={name} value={name}>
