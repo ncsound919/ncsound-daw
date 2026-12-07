@@ -1,6 +1,7 @@
 build/
 out/
 ui/dist/
+ui/coverage/
 *.tsbuildinfo
 ui/*.log
 .vs/

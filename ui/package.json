@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run && node --test scripts/check-master-uplot.test.mjs",
+    "test:coverage": "vitest run --coverage && node --test scripts/check-master-uplot.test.mjs",
     "test:e2e": "node e2e/run-smoke.mjs",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:pw": "playwright test"
@@ -40,6 +41,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^5.2.0",

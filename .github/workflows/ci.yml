@@ -151,6 +151,6 @@ jobs:
       - working-directory: ui
         run: npm run typecheck
       - working-directory: ui
-        run: npm test
+        run: npm run test:coverage
       - working-directory: ui
         run: npm run build
